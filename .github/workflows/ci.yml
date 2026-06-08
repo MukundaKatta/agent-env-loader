@@ -7,19 +7,35 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  # Primary, dependency-free test run. The suite uses only the standard
+  # library ``unittest`` module, so it needs no install step.
+  unittest:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies
+      - name: Run unittest suite
+        run: python -m unittest discover -s tests -v
+      - name: Byte-compile all sources
+        run: python -m compileall src tests
+
+  # Optional lint + pytest run for contributors who use the dev extras.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dev dependencies
         run: pip install -e ".[dev]"
-      - name: Lint
+      - name: Ruff
         run: ruff check src tests
-      - name: Test
+      - name: Pytest
         run: pytest tests/ -q

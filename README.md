@@ -65,6 +65,51 @@ loader.snapshot()                    -> dict[str, str]
 loader.prefix                        -> str
 ```
 
+## Error handling
+
+Every failure raises `EnvError` (a subclass of `Exception`) with a message
+that names the *full* key (prefix included):
+
+```python
+from agent_env_loader import AgentEnvLoader, EnvError
+
+loader = AgentEnvLoader(prefix="MYAPP_")
+
+try:
+    port = loader.require_int("PORT")
+except EnvError as exc:
+    print(f"bad config: {exc}")
+    # bad config: Required environment variable 'MYAPP_PORT' is not set or empty
+```
+
+- `get_*` with no `default` raises when the variable is absent.
+- `get_*` with a `default` returns (and coerces) the default when absent.
+- `get_int` / `get_float` raise if the value (or default) cannot be converted.
+- `get_bool` raises on any string outside the accepted true/false set.
+- `require_*` treat an empty string as missing and always raise.
+
+## Typing
+
+The package ships a PEP 561 `py.typed` marker, so type checkers such as
+mypy and pyright pick up the inline type hints with no extra configuration.
+
+## Development
+
+The test suite uses only the Python standard library (`unittest`) and needs
+no third-party dependencies:
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+If you prefer, the optional dev extras provide `pytest` and `ruff`:
+
+```bash
+pip install -e ".[dev]"
+ruff check src tests
+pytest tests/ -q
+```
+
 ## License
 
 MIT
