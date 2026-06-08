@@ -10,12 +10,30 @@ readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = []
+keywords = ["environment", "config", "env", "typed", "agents", "llm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "ruff>=0.4"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agent_env_loader"]
+
+# Ship the PEP 561 ``py.typed`` marker so downstream type checkers
+# (mypy, pyright) pick up the inline type hints.
+[tool.hatch.build.targets.wheel.force-include]
+"src/agent_env_loader/py.typed" = "agent_env_loader/py.typed"
 
 [tool.ruff]
 line-length = 88
